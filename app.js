@@ -29,19 +29,19 @@ function processInput(text) {
 async function displaySignSequence(text) {
     const displayImg = document.getElementById('sign-display');
     const translationText = document.getElementById('current-translation');
-    
+
     translationText.innerText = `Translating: "${text}"`;
-    const cleanText = text.toUpperCase().replace(/[^A-Z0-9 ]/g, ""); 
+    const cleanText = text.toUpperCase().replace(/[^A-Z0-9 ]/g, "");
     const chars = cleanText.split('');
 
     for (let i = 0; i < chars.length; i++) {
         if (chars[i] === ' ') {
-            displayImg.src = "assets/idle.jpeg"; 
-            await sleep(600); 
+            displayImg.src = "assets/idle.jpeg";
+            await sleep(600);
             continue;
         }
-        displayImg.src = `assets/${chars[i]}.jpeg`; 
-        await sleep(800); 
+        displayImg.src = `assets/${chars[i]}.jpeg`;
+        await sleep(800);
     }
     displayImg.src = "assets/idle.jpeg";
     translationText.innerText = "Ready...";
@@ -57,7 +57,7 @@ function startListening() {
     recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
         document.getElementById('voice-output').innerText = `Heard: "${transcript}"`;
-        processInput(transcript); 
+        processInput(transcript);
     };
     recognition.start();
 }
@@ -74,7 +74,7 @@ let lastDetectionTime = 0;
 let isLearningMode = false;
 let currentTarget = "";
 // The 36 classes PyTorch trained on
-const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split(""); 
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
 
 async function initWebcam() {
     video = document.getElementById('input-video');
@@ -82,19 +82,19 @@ async function initWebcam() {
     video.srcObject = stream;
     document.getElementById('gesture-output').innerText = "Camera Active. Connecting to Python AI...";
     document.getElementById('gesture-output').style.color = "#2ecc71";
-    
+
     isPredicting = true;
     // Wait 1 second for the camera to adjust to light, then start sending frames
-    setTimeout(sendFrameToPython, 1000); 
+    setTimeout(sendFrameToPython, 1000);
 }
 
 function stopWebcam() {
     if (video && video.srcObject) {
         const stream = video.srcObject;
         const tracks = stream.getTracks();
-        tracks.forEach(track => track.stop()); 
+        tracks.forEach(track => track.stop());
         video.srcObject = null;
-        isPredicting = false; 
+        isPredicting = false;
         document.getElementById('gesture-output').innerText = "Camera Off";
         document.getElementById('gesture-output').style.color = "#e74c3c";
     }
@@ -122,7 +122,7 @@ function sendFrameToPython() {
                 body: formData
             });
             const result = await response.json();
-            
+
             if (result.character) {
                 processAIResult(result.character, result.confidence);
             }
@@ -156,8 +156,8 @@ function processAIResult(detectedChar, confidence) {
         if (!isLearningMode) {
             if (detectedChar === "IDLE") {
                 if (currentWordBuffer.length > 0) {
-                    processInput(currentWordBuffer); 
-                    currentWordBuffer = ""; 
+                    processInput(currentWordBuffer);
+                    currentWordBuffer = "";
                     lastDetectedChar = "";
                 }
             } else {
@@ -168,7 +168,7 @@ function processAIResult(detectedChar, confidence) {
                     // Lock in letter after 1.5 seconds of holding it
                     currentWordBuffer += detectedChar;
                     document.getElementById('current-translation').innerText = `Spelling: ${currentWordBuffer}`;
-                    lastDetectionTime = currentTime + 3000; 
+                    lastDetectionTime = currentTime + 3000;
                 }
             }
         }
